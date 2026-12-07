@@ -288,7 +288,7 @@ html[dir="rtl"] #plan .budget-fields #up{padding-inline:36px 10px}
 }
 .income-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-block:18px 10px}.income-heading h3{margin:0}.income-heading button{padding-inline:12px}
 
-/* L5.5.2 */
+/* L6.1.3 */
 #plan .budget-fields #remaining{inline-size:max-content;min-inline-size:var(--budget-input-width,4.5rem);max-inline-size:100%;text-align:left;text-align-last:left;padding-inline:12px 38px}
 html[dir="rtl"] #plan .budget-fields #remaining{background-position:left 12px center;padding-inline:38px 12px}
 #plan #remaining{appearance:none;-webkit-appearance:none;background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='m3 3 6 6 6-6' fill='none' stroke='%23156778' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:38px;cursor:pointer}
@@ -315,11 +315,11 @@ dialog.wide-dialog{width:min(760px,calc(100vw - 32px))}
  .income-buttons button{flex:1 1 auto}
 }
 
-/* L5.5.2: both budget selects share one size; placeholder at the start, a chosen number centred */
+/* L6.1.3: both budget selects share one size; placeholder at the start, a chosen number centred */
 #plan .budget-fields :is(#remaining,#up){inline-size:var(--budget-select-width,max-content);min-inline-size:0;max-inline-size:100%;height:44px;min-height:44px;padding-inline:12px 38px;background-position:right 12px center;text-align:start;text-align-last:start}
 html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){padding-inline:38px 12px;background-position:left 12px center}
 #plan .budget-fields #remaining:valid{text-align:center;text-align-last:center}
-/* L5.5.2: merged recommendation box */
+/* L6.1.3: merged recommendation box */
 #results .advice-merged{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:baseline}
 #results .advice-merged .advice-name{grid-column:1;grid-row:span 2}
 #results .advice-merged p{grid-column:2;margin:0}
@@ -327,7 +327,7 @@ html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){padding-inline:38px 12p
 #results .advice-merged .advice-next:last-child{margin-bottom:0}
 #results .advice-merged .advice-next b{color:#173245}
 
-/* L5.5.2: the four budget boxes share one width; numbers sit in the exact middle of each box */
+/* L6.1.3: the four budget boxes share one width; numbers sit in the exact middle of each box */
 #plan .budget-fields .resource input[type=number]{inline-size:var(--budget-box-width,var(--budget-input-width,4.5rem));min-inline-size:0;max-inline-size:none;padding-inline:38px;text-align:center}
 #plan .budget-fields :is(#remaining,#up){inline-size:var(--budget-box-width,max-content)}
 #plan .budget-fields #remaining:valid{padding-inline:38px}
@@ -337,7 +337,7 @@ html[dir="rtl"] #plan .budget-fields #remaining:valid{padding-inline:38px}
 /* right-to-left: the key/shard icons sit at the far end, so shift the selects by the same amount */
 html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){margin-inline-start:var(--budget-icon-space,0px)}
 
-/* L5.5.2 */
+/* L6.1.3 */
 #plan .budget-fields .resource input[type=number]:placeholder-shown{text-align:start;padding-inline:12px 38px}
 html[dir="rtl"] #plan .budget-fields .resource input[type=number]:placeholder-shown{padding-inline:38px 12px}
 #plan .budget-fields #up:valid{padding-inline:38px;text-align:center;text-align-last:center}
@@ -346,7 +346,7 @@ html[dir="rtl"] #plan .budget-fields .resource input[type=number]:placeholder-sh
 .math-guide li>b{display:flex;align-items:center;gap:8px}
 @media(min-width:601px){#plan .budget-fields>.fields>label{grid-template-columns:minmax(0,1fr) minmax(0,26rem)}}
 
-/* L5.5.2: small, equal budget boxes; custom pickers */
+/* L6.1.3: small, equal budget boxes; custom pickers */
 .budget-hint{margin:-10px 0 14px;font-size:13px;color:#526b79}
 #plan .budget-fields{--bf-box:8.5rem}
 #plan .budget-fields .resource input[type=number]{inline-size:var(--bf-box);padding-inline:12px;text-align:center}
@@ -371,6 +371,6 @@ html[dir="rtl"] :is(.bf-picker,.bf-seg){margin-inline-start:33px}
 @media(max-width:760px){.bf-trigger,.bf-seg button{font-size:16px}}
 @media(max-width:480px){.bf-grid{grid-template-columns:repeat(10,minmax(0,1fr));inline-size:min(343px,calc(100vw - 40px))}.bf-grid button{inline-size:auto}}
 
-/* L5.5.2 */
+/* L6.1.3 */
 #plan .budget-fields .bf-native{visibility:hidden}
 #plan .budget-fields>.fields>label{cursor:default}

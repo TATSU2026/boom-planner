@@ -175,7 +175,7 @@
     return new Promise(done => {
       if (code === 'zh' || packs[code]) return done();
       const script = document.createElement('script');
-      script.src = 'lang/' + code + '.js?v=L5.5.2';
+      script.src = 'lang/' + code + '.js?v=L6.1.3';
       script.onload = script.onerror = () => done();
       document.head.append(script);
     });

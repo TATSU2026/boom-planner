@@ -53,7 +53,7 @@ const SAMPLE_COUNT=Planner.SAMPLE_COUNT;
 let runId=0,seq=0,timer=0,worker=null;
 const pending=new Map();
 try{
- worker=new Worker('worker.js?v=L5.5.2');
+ worker=new Worker('worker.js?v=L6.1.3');
  worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;pending.delete(e.data.id);e.data.error?p.fail():p.done(e.data.result);};
  worker.onerror=()=>{worker=null;for(const [id,p] of pending){pending.delete(id);p.fail();}};
 }catch{worker=null;}
@@ -124,7 +124,7 @@ function askFill(values){
 }
 $('confirmFillOk').onclick=()=>{$('confirmFill').close();if(pendingFill)fillIncome(pendingFill);pendingFill=null;};
 $('fillFree').onclick=()=>askFill([15,10,5,5,0,16,8,10]);
-$('fillPaid').onclick=()=>askFill([15,10,5,20,100,40,18,25]);
+$('fillPaid').onclick=()=>askFill([15,10,5,20,100,40,26,25]);
 $('clearIncome').onclick=()=>fillIncome(Array(8).fill(''));
 $('resetAll').onclick=()=>openDialog($('confirmReset'),$('resetAll'));
 $('confirmResetOk').onclick=()=>{
@@ -170,7 +170,7 @@ document.querySelectorAll('[data-close-dialog]').forEach(button=>{
 });
 
 
-// ---- L5.5.2 budget pickers (the hidden native selects keep the value, validation and saving)
+// ---- L6.1.3 budget pickers (the hidden native selects keep the value, validation and saving)
 (()=>{
  const rem=document.getElementById('remaining'),up=document.getElementById('up');
  const trig=document.getElementById('remainingBtn'),grid=document.getElementById('remainingGrid');
