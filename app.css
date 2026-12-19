@@ -500,21 +500,19 @@ html[lang=ja] #results .draw-card dl>div {grid-template-columns:minmax(0,1fr) au
 
 
 
-/* Keep navigation aligned with the acknowledgement. */
+/* Keep navigation aligned with the credits. */
 header .mast-tools{
   display:grid; grid-template-columns:max-content minmax(0,1fr);
-  grid-template-areas:"credits actions" "thanks actions";
+  grid-template-areas:"credits actions";
   align-items:end; gap:2px 16px; max-width:100%; min-width:0;
 }
 header .mast-tools .credits{grid-area:credits; margin:0; gap:2px}
 header .mast-tools .nav-actions{grid-area:actions; align-self:end; margin:0; min-width:0}
-header .mast-tools .special-thanks{grid-area:thanks}
 header .mast-tools small{font-weight:400; line-height:1.6; margin:0;letter-spacing:normal;color:#fff}
-header .mast-tools .special-thanks{color:#ffe1a2}
 @media(max-width:800px){
  header .mast-tools{
    width:100%;grid-template-columns:minmax(0,1fr);
-   grid-template-areas:"credits" "thanks" "actions"
+   grid-template-areas:"credits" "actions"
  }
  header .mast-tools .nav-actions{justify-content:flex-start;margin-top:9px}
 }
@@ -545,3 +543,15 @@ html[lang=en] body{font-family:"Segoe UI",Arial,sans-serif}
 
 
 @media(min-width:1100px){html[lang=ja] .header-intro h1{font-size:clamp(22px,6cqi,32px)}}
+/* L6.2.1: Chinese source names such as 每日队长招募（周卡） wrap before the bracket, never inside it */
+html[lang|=zh] :is(#sources .income-row>label:first-child span,.math-guide li>b,.income-reference td){word-break:keep-all;overflow-wrap:break-word}
+/* L6.2.1: unchosen leader cards show the three-silhouette cover; the order hint sits above the cards */
+#orderHint{margin:0 0 12px;font-size:13px;line-height:1.55;color:#26465a;background:#fff7e3;border:1px solid #f0d58f;border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}
+#orderHint span:first-child{font-weight:700}
+#cards article.empty .portrait{background:#1559d6;overflow:clip}
+#cards article.empty .portrait img{position:absolute;inset:0;transform:none;mask-image:none;-webkit-mask-image:none}
+#cards article.empty .portrait img.backdrop{object-fit:cover;object-position:50% 45%;filter:blur(14px) saturate(1.1);transform:scale(1.25)}
+#cards article.empty .portrait img.cover{inset:0 0 0 auto;width:auto;height:100%;aspect-ratio:2/1;max-width:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}
+#cards article.empty .portrait:after{background:linear-gradient(90deg,#0a2350f2 0%,#0a2350d1 34%,#0a235066 56%,transparent 76%)}
+#cards article.empty .cardbody select{opacity:.55;cursor:not-allowed}
+#cards article.empty .choose select{border-color:#d99a14;background-color:#fff7e3}

@@ -17,7 +17,9 @@ const form=$('planner'), storageKey='elite-planner-v4', oldKey='elite-planner-v3
 const inputs=[...form.querySelectorAll('input:not([type=radio]),select')];
 const {data,ui}=window.roster;
 const ids=['anna','medic','kai','blob','phas','shark','heli','kofi'],u=i=>ui.zh[i];
-let order=Planner.defaults.slice(),leaders=[],openSkills=false,observer;
+// L6.2.1: new visitors start with no leaders chosen; later periods are only the player's forecast.
+const EMPTY=()=>[null,null,null];
+let order=EMPTY(),leaders=[],openSkills=false,observer;
 let lastPeriod=Planner.cycle().index,check=false;
 const pref=form.elements.namedItem('strategy');
 const entries=new Map(ids.map(id=>[id,{own:-1,target:'auto'}]));
@@ -26,6 +28,7 @@ const code=()=>window.plannerLocale?.language||'zh';
 const t=text=>window.plannerLocale?.translate(text)??text;
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function leader(id){
+ if(!id)return {name:t('未选择队长'),full:t('未选择队长'),tag:'',img:'unknown',skills:[],empty:true};
  const i=Planner.defaults.indexOf(id),lang=code();
  if(i>=0){
    const l=original[i];
@@ -45,13 +48,19 @@ function renderCards(focus){
  leaders=order.map(leader);
  const cycle=Planner.cycle(),fmt=new Intl.DateTimeFormat(code(),{month:'short',day:'numeric'});
  $('cards').innerHTML=leaders.map((l,i)=>{
-  const id=order[i],state=entries.get(id),date=cycle.start+i*Planner.PERIOD;
-  const title=t(u(24+i))+' · '+fmt.format(date)+' – '+fmt.format(date+Planner.PERIOD-Planner.GAP);
+  const id=order[i],date=cycle.start+i*Planner.PERIOD;
+  const title=t(u(24+i))+(i?t('（预测）'):'')+' · '+fmt.format(date)+' – '+fmt.format(date+Planner.PERIOD-Planner.GAP);
+  const pickLabel=t(u(11));
+  const pick=(l.empty?'<option value="" disabled selected>'+escape(t('请选择队长'))+'</option>':'')+ids.map(k=>option(k,leader(k).name,id)).join('');
+  if(l.empty)return `<article class="empty"><div class="portrait"><img class="backdrop" src="assets/unknown.webp" alt=""><img class="cover" src="assets/unknown.webp" alt=""><div class="caption"><small>${title}</small><b>${escape(l.full)}</b></div></div>
+  <div class="choose"><label><span>${pickLabel}</span><select id="pick${i}" required aria-label="${t(u(24+i))} · ${pickLabel}">${pick}</select></label></div>
+  <div class="cardbody"><label>${t('当前命座')}<select id="own${i}" disabled><option>—</option></select></label><label class="goal-picker">${t('目标命座')}<select id="target${i}" disabled><option>—</option></select></label></div></article>`;
+  const state=entries.get(id);
   const own=Array.from({length:7},(_,n)=>option(n-1,rank(n-1,i),state.own)).join('');
   const target=option('auto',t('自动推荐'),state.target)+option(-1,t('本期跳过'),state.target)+Array.from({length:6},(_,n)=>option(n,rank(n,i),state.target)).join('');
   const skills=l.skills.map(([k,v])=>'<div class="skill-row"><div class="skill-copy"><dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd></div></div>').join('');
   return `<article><div class="portrait"><img src="assets/${id}.webp" alt="${escape(l.name)}"><div class="caption"><small>${title}</small><b>${escape(l.full)}</b><span>${escape(l.tag)}</span></div></div>
-  <div class="choose"><label><span>${t(u(11))}</span><select id="pick${i}" aria-label="${t(u(24+i))} · ${t(u(11))}">${ids.map(k=>option(k,leader(k).name,id)).join('')}</select></label></div>
+  <div class="choose"><label><span>${pickLabel}</span><select id="pick${i}" aria-label="${t(u(24+i))} · ${pickLabel}">${pick}</select></label></div>
   <button class="skill-toggle" type="button" aria-expanded="${openSkills}" aria-controls="skills0 skills1 skills2">${t(openSkills?'收起技能':'查看技能')}</button>
   <div class="cardbody"><label>${t('当前命座')}<select id="own${i}">${own}</select></label><label class="goal-picker">${t('目标命座')}<select id="target${i}">${target}</select></label>
   <div class="skills" id="skills${i}" ${openSkills?'':'hidden'}>${l.bio?'<p>'+escape(l.bio)+'</p>':''}<dl>${skills}</dl></div></div></article>`;
@@ -87,18 +96,20 @@ function updateCard(el){
  const m=/^(pick|own|target)(\d)$/.exec(el.id);if(!m)return;
  const i=+m[2],old=order[i];
  if(m[1]==='pick'){
+  if(!ids.includes(el.value))return;
   const j=order.indexOf(el.value);if(j===i)return;
   if(j!==-1)order[j]=old;
   order[i]=el.value;renderCards(el.id);
- }else entries.get(old)[m[1]]=m[1]==='own'?Number(el.value):el.value;
+ }else if(old)entries.get(old)[m[1]]=m[1]==='own'?Number(el.value):el.value;
 }
 function rotate(idx){
  const delta=idx-lastPeriod;
  if(!delta)return;
  if(delta>0){
-  const shift=delta%3;
-  for(const id of order.slice(0,Math.min(delta,3)))entries.get(id).target='auto';
-  order=order.slice(shift).concat(order.slice(0,shift));
+  // Finished periods drop off the front; the newly opened later slots start unchosen.
+  const shift=Math.min(delta,3);
+  for(const id of order.slice(0,shift))if(id)entries.get(id).target='auto';
+  order=order.slice(shift).concat(Array(shift).fill(null));
  }
  lastPeriod=idx;check=true;
 }
@@ -142,7 +153,7 @@ const SAMPLE_COUNT=Planner.SAMPLE_COUNT;
 let runId=0,seq=0,timer=0,worker=null;
 const pending=new Map();
 try{
- if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.1.4');
+ if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.1');
  worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;pending.delete(e.data.id);e.data.error?p.fail():p.done(e.data.result);};
  worker.onerror=()=>{worker=null;for(const [id,p] of pending){pending.delete(id);p.fail();}};
 }catch{worker=null;}
@@ -193,8 +204,9 @@ function buildResult(r,owned,targets){
 function calculate(){clearTimeout(timer);
  saveSettings();
  const mine=++runId;
- if(!pref.value||!form.checkValidity()){ $('results').removeAttribute('aria-busy');
-   $('results').innerHTML=(!pref.value?'<p>'+u(36)+'</p>':'')+($('plan').querySelector(':invalid')?'<p>请填写核心秘钥、秘钥碎片、距离保底次数和保底类型。每月抽数可留空，留空按 0 计算。</p>':'');
+ const missingLeader=order.some(id=>!id);
+ if(!pref.value||missingLeader||!form.checkValidity()){ $('results').removeAttribute('aria-busy');
+   $('results').innerHTML=(!pref.value?'<p>'+u(36)+'</p>':'')+(missingLeader?'<p>请选择三期队长。后两期可按你的预测选择。</p>':'')+($('plan').querySelector(':invalid')?'<p>请填写核心秘钥、秘钥碎片、距离保底次数和保底类型。每月抽数可留空，留空按 0 计算。</p>':'');
    $('state').textContent='填写完整后自动生成建议';
    return false;
  }
@@ -225,7 +237,8 @@ function restore(){
      const old=el.value;el.value=fields[el.id];
      if(el.tagName==='SELECT'&&el.selectedIndex<0)el.value=old;
    }
-   if(data?.order?.length===3&&new Set(data.order).size===3&&data.order.every(id=>ids.includes(id)))order=data.order;
+   const chosen=data?.order?.filter(Boolean)||[];
+   if(data?.order?.length===3&&new Set(chosen).size===chosen.length&&data.order.every(id=>id===null||ids.includes(id)))order=data.order;
    ids.forEach((id,i)=>{
      const state=data?.entries?.[id]||{own:fields['own'+i],target:fields['target'+i]};
      if(/^(?:-1|[0-5])$/.test(state.own))entries.get(id).own=+state.own;
@@ -260,13 +273,13 @@ function askFill(values){
 }
 $('confirmFillOk').onclick=()=>{$('confirmFill').close();if(pendingFill)fillIncome(pendingFill);pendingFill=null;};
 $('fillFree').onclick=()=>askFill([15,10,5,5,0,16,8,10]);
-$('fillPaid').onclick=()=>askFill([15,10,5,20,100,40,26,25]);
+$('fillPaid').onclick=()=>askFill([15,10,5,20,100,38,26,10]);
 $('clearIncome').onclick=()=>fillIncome(Array(8).fill(''));
 $('resetAll').onclick=()=>openDialog($('confirmReset'),$('resetAll'));
 $('confirmResetOk').onclick=()=>{
  $('confirmReset').close();
  try{localStorage.removeItem(storageKey);localStorage.removeItem(oldKey);}catch{}
- form.reset();order=Planner.defaults.slice();openSkills=false;check=false;
+ form.reset();order=EMPTY();openSkills=false;check=false;
  for(const id of ids)entries.set(id,{own:-1,target:'auto'});
  refresh();
 };
