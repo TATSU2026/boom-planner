@@ -20,6 +20,8 @@ const ids=['anna','medic','kai','blob','phas','shark','heli','kofi'],u=i=>ui.zh[
 // L6.2.1: new visitors start with no leaders chosen; later periods are only the player's forecast.
 const EMPTY=()=>[null,null,null];
 let order=EMPTY(),leaders=[],openSkills=false,observer;
+// L6.2.2: phones and tablets (no mouse) — focusing a control inside a tap opens its picker or keyboard.
+const touch=matchMedia('(hover: none) and (pointer: coarse)');
 let lastPeriod=Planner.cycle().index,check=false;
 const pref=form.elements.namedItem('strategy');
 const entries=new Map(ids.map(id=>[id,{own:-1,target:'auto'}]));
@@ -99,7 +101,9 @@ function updateCard(el){
   if(!ids.includes(el.value))return;
   const j=order.indexOf(el.value);if(j===i)return;
   if(j!==-1)order[j]=old;
-  order[i]=el.value;renderCards(el.id);
+  order[i]=el.value;
+  // L6.2.2: on phones, focusing the redrawn dropdown re-opened it after the pick; close it instead.
+  if(touch.matches){el.blur();renderCards();}else renderCards(el.id);
  }else if(old)entries.get(old)[m[1]]=m[1]==='own'?Number(el.value):el.value;
 }
 function rotate(idx){
@@ -153,7 +157,7 @@ const SAMPLE_COUNT=Planner.SAMPLE_COUNT;
 let runId=0,seq=0,timer=0,worker=null;
 const pending=new Map();
 try{
- if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.1');
+ if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.2');
  worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;pending.delete(e.data.id);e.data.error?p.fail():p.done(e.data.result);};
  worker.onerror=()=>{worker=null;for(const [id,p] of pending){pending.delete(id);p.fail();}};
 }catch{worker=null;}
@@ -291,7 +295,23 @@ form.oninput=e=>{
  if(e.target.name==='strategy'){hint();calculate();return;}
  updateIncome();saveSettings();schedule();
 };
-form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())calculate();$('results').scrollIntoView({behavior:'smooth'});};
+// L6.2.2: with something still empty, "查看 AI 推荐" takes the player to the first empty item and flashes it.
+function firstMissing(){
+ if(!pref.value)return document.querySelector('#strategy .options');
+ const slot=order.findIndex(id=>!id);
+ if(slot!==-1)return $('pick'+slot);
+ const bad=$('plan').querySelector(':is(input,select):invalid');
+ return !bad?null:bad.id==='remaining'?$('remainingBtn'):bad.id==='up'?document.querySelector('.bf-seg'):bad;
+}
+function nudge(el){
+ el.scrollIntoView({behavior:'smooth',block:'center'});
+ if(!touch.matches)(el.matches('input,select,button')?el:el.querySelector('input,button'))?.focus({preventScroll:true});
+ document.querySelectorAll('.nudge').forEach(n=>n.classList.remove('nudge'));void el.offsetWidth;el.classList.add('nudge');
+ clearTimeout(nudge.timer);nudge.timer=setTimeout(()=>el.classList.remove('nudge'),2000);
+}
+// The browser's own check would stop the click first (and cannot point at the hidden native pickers), so the page does it.
+form.noValidate=true;
+form.onsubmit=e=>{e.preventDefault();calculate();const missing=firstMissing();if(missing)nudge(missing);else $('results').scrollIntoView({behavior:'smooth'});};
 restore();refresh();
 document.addEventListener('planner-language',refresh);
 setInterval(clock,1000);

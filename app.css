@@ -555,3 +555,14 @@ html[lang|=zh] :is(#sources .income-row>label:first-child span,.math-guide li>b,
 #cards article.empty .portrait:after{background:linear-gradient(90deg,#0a2350f2 0%,#0a2350d1 34%,#0a235066 56%,transparent 76%)}
 #cards article.empty .cardbody select{opacity:.55;cursor:not-allowed}
 #cards article.empty .choose select{border-color:#d99a14;background-color:#fff7e3}
+/* L6.2.2: every required item still empty is yellow like the unchosen leader box, and turns normal once filled;
+   the chosen strategy keeps its solid yellow highlight. "查看 AI 推荐" flashes the first empty item. */
+#strategy:not(:has(input:checked)) label span{border-color:#d99a14;background:#fff7e3}
+#plan .budget-fields input:required:invalid{border-color:#d99a14;background-color:#fff7e3}
+#plan .budget-fields label:has(#remaining:invalid) .bf-trigger{border-color:#d99a14;background-color:#fff7e3}
+#plan .budget-fields label:has(#up:invalid) .bf-seg{border-color:#d99a14;background:#fff7e3}
+#plan .budget-fields label:has(#up:invalid) .bf-seg button+button{border-inline-start-color:#d99a14}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 #e8a12a00}50%{box-shadow:0 0 0 6px #e8a12ab3}}
+.nudge{animation:nudge .55s ease-in-out 3}
+#strategy .options.nudge{border-radius:10px}
+@media (prefers-reduced-motion:reduce){.nudge{animation:none;box-shadow:0 0 0 5px #e8a12ab3}}
