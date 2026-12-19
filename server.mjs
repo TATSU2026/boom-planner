@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.PORT || 8788);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg'};
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -23,10 +23,11 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
     const filename=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
-    if(!/^\/(?:index\.html|app\.js|engine\.js|style\.css|settings\.js|community\.(?:js|css)|(?:contact|guestbook)\.html|assets\/(?:anna|medic|kofi)\.jpg)$/.test(filename)){res.writeHead(404);return res.end();}
+    if(!/^\/(?:index\.html|(?:app|roster|language|languages-core|engine|worker)\.js|lang\/[a-zA-Z-]+\.js|assets\/[a-z0-9-]+\.webp|(?:app|style)\.css|settings\.js|community\.(?:js|css)|(?:contact|guestbook)\.html|assets\/(?:anna|medic|kofi)\.jpg)$/.test(filename)){res.writeHead(404);return res.end();}
     const file=await readFile(path.join(root,filename));
     res.writeHead(200,{'Content-Type':types[path.extname(filename)]});
     res.end(req.method==='HEAD'?undefined:file);
   }catch{return json(res,502,{error:'服务请求失败，请稍后重试。'});}
 });
 server.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port));
+

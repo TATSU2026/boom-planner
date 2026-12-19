@@ -288,7 +288,7 @@ html[dir="rtl"] #plan .budget-fields #up{padding-inline:36px 10px}
 }
 .income-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-block:18px 10px}.income-heading h3{margin:0}.income-heading button{padding-inline:12px}
 
-/* L6.1.3 */
+/* L6.1.4 */
 #plan .budget-fields #remaining{inline-size:max-content;min-inline-size:var(--budget-input-width,4.5rem);max-inline-size:100%;text-align:left;text-align-last:left;padding-inline:12px 38px}
 html[dir="rtl"] #plan .budget-fields #remaining{background-position:left 12px center;padding-inline:38px 12px}
 #plan #remaining{appearance:none;-webkit-appearance:none;background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='m3 3 6 6 6-6' fill='none' stroke='%23156778' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:38px;cursor:pointer}
@@ -315,11 +315,11 @@ dialog.wide-dialog{width:min(760px,calc(100vw - 32px))}
  .income-buttons button{flex:1 1 auto}
 }
 
-/* L6.1.3: both budget selects share one size; placeholder at the start, a chosen number centred */
+/* L6.1.4: both budget selects share one size; placeholder at the start, a chosen number centred */
 #plan .budget-fields :is(#remaining,#up){inline-size:var(--budget-select-width,max-content);min-inline-size:0;max-inline-size:100%;height:44px;min-height:44px;padding-inline:12px 38px;background-position:right 12px center;text-align:start;text-align-last:start}
 html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){padding-inline:38px 12px;background-position:left 12px center}
 #plan .budget-fields #remaining:valid{text-align:center;text-align-last:center}
-/* L6.1.3: merged recommendation box */
+/* L6.1.4: merged recommendation box */
 #results .advice-merged{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:baseline}
 #results .advice-merged .advice-name{grid-column:1;grid-row:span 2}
 #results .advice-merged p{grid-column:2;margin:0}
@@ -327,7 +327,7 @@ html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){padding-inline:38px 12p
 #results .advice-merged .advice-next:last-child{margin-bottom:0}
 #results .advice-merged .advice-next b{color:#173245}
 
-/* L6.1.3: the four budget boxes share one width; numbers sit in the exact middle of each box */
+/* L6.1.4: the four budget boxes share one width; numbers sit in the exact middle of each box */
 #plan .budget-fields .resource input[type=number]{inline-size:var(--budget-box-width,var(--budget-input-width,4.5rem));min-inline-size:0;max-inline-size:none;padding-inline:38px;text-align:center}
 #plan .budget-fields :is(#remaining,#up){inline-size:var(--budget-box-width,max-content)}
 #plan .budget-fields #remaining:valid{padding-inline:38px}
@@ -337,7 +337,7 @@ html[dir="rtl"] #plan .budget-fields #remaining:valid{padding-inline:38px}
 /* right-to-left: the key/shard icons sit at the far end, so shift the selects by the same amount */
 html[dir="rtl"] #plan .budget-fields :is(#remaining,#up){margin-inline-start:var(--budget-icon-space,0px)}
 
-/* L6.1.3 */
+/* L6.1.4 */
 #plan .budget-fields .resource input[type=number]:placeholder-shown{text-align:start;padding-inline:12px 38px}
 html[dir="rtl"] #plan .budget-fields .resource input[type=number]:placeholder-shown{padding-inline:38px 12px}
 #plan .budget-fields #up:valid{padding-inline:38px;text-align:center;text-align-last:center}
@@ -346,7 +346,7 @@ html[dir="rtl"] #plan .budget-fields .resource input[type=number]:placeholder-sh
 .math-guide li>b{display:flex;align-items:center;gap:8px}
 @media(min-width:601px){#plan .budget-fields>.fields>label{grid-template-columns:minmax(0,1fr) minmax(0,26rem)}}
 
-/* L6.1.3: small, equal budget boxes; custom pickers */
+/* L6.1.4: small, equal budget boxes; custom pickers */
 .budget-hint{margin:-10px 0 14px;font-size:13px;color:#526b79}
 #plan .budget-fields{--bf-box:8.5rem}
 #plan .budget-fields .resource input[type=number]{inline-size:var(--bf-box);padding-inline:12px;text-align:center}
@@ -371,6 +371,177 @@ html[dir="rtl"] :is(.bf-picker,.bf-seg){margin-inline-start:33px}
 @media(max-width:760px){.bf-trigger,.bf-seg button{font-size:16px}}
 @media(max-width:480px){.bf-grid{grid-template-columns:repeat(10,minmax(0,1fr));inline-size:min(343px,calc(100vw - 40px))}.bf-grid button{inline-size:auto}}
 
-/* L6.1.3 */
+/* L6.1.4 */
 #plan .budget-fields .bf-native{visibility:hidden}
 #plan .budget-fields>.fields>label{cursor:default}
+
+/* L6.1.4 */
+#season{--accent:#6fe5cc;display:grid;grid-template-columns:auto minmax(130px,1fr) auto;align-items:center;gap:clamp(16px,3vw,40px);padding:18px 24px;margin:16px 0 0;background:linear-gradient(115deg,#112f43,#15546a);border-radius:15px;color:white;font-size:14px;font-variant-numeric:tabular-nums}
+#season[data-level=amber]{--accent:#ffbf58}#season[data-level=red]{--accent:#ff8b83}
+#season span{color:#c3e4ec}
+#timer{display:block;font-size:clamp(22px,2.5vw,30px);font-weight:800;line-height:1.35;color:var(--accent);white-space:nowrap}
+.days>div:first-child,.times div{display:flex;justify-content:space-between;gap:12px}
+.track{margin-top:8px;height:7px;border-radius:99px;background:#ffffff33;overflow:hidden}
+#progress{height:100%;background:var(--accent);border-radius:99px}
+.times{font-size:13px;text-align:end}.times>span{font-size:12px}
+#review{padding:10px;background:#fff1d4;border-radius:10px;margin-top:8px}#review button{padding:5px 12px}
+
+
+
+
+.choose{padding:12px 15px 0}.choose label{display:flex;gap:10px;align-items:center}.choose label span{min-width:4em;max-width:35%;flex-shrink:0}
+#cards .choose select{margin:0;min-width:0}
+#cards .caption small{letter-spacing:0;display:block;font-size:clamp(11px,3.7cqi,14px)}
+#cards .caption span{font-size:clamp(11px,3.7cqi,14px);display:block;line-height:1.3}
+#cards .caption b{font-size:clamp(14px,5.6cqi,22px);text-shadow:0 1px 5px #11253f}
+#cards .portrait:after{background:linear-gradient(90deg,#102941ee,#10294188 48%,transparent 90%)}
+#cards .portrait img{transform:translateX(20%);object-position:50% 20%}
+#cards .skills>p{font-size:14px;min-height:0;margin:10px 0}
+#cards .skills dd{white-space:pre-line}
+#cards select{max-width:100%;text-overflow:ellipsis}
+#results .advice-reason,#results .advice-next,.recommendation span,.draw-card-name{overflow-wrap:anywhere}
+html[dir=rtl] #cards select{background-position:left 12px center;padding-left:38px;padding-right:10px}
+@media(max-width:860px){
+ #season{grid-template-columns:1fr 1fr;gap:10px 18px;padding:14px 16px}
+ .times{grid-column:1/-1;border-top:1px solid #ffffff29;padding-top:8px}
+ 
+ 
+ 
+}
+@media(max-width:520px){
+ #season{grid-template-columns:auto 1fr;font-size:12px;gap:8px 12px}
+ #timer{font-size:clamp(16px,5vw,23px)}
+ .days>div:first-child{gap:6px;flex-wrap:wrap}.track{margin-top:3px}.times{font-size:12px}
+ #cards .caption{bottom:12px}
+ .times div{gap:6px;flex-wrap:wrap}
+ 
+}
+#plan .budget-fields select.bf-native{inset-inline-start:0!important;min-width:0!important;max-width:1px!important;width:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+#cards .skill-copy,#cards .caption,.times,.days{overflow-wrap:anywhere}
+#cards .portrait:after{background:linear-gradient(90deg,#102941f5 0%,#102941d4 20%,#10294130 72%,transparent)}
+#cards .caption small,#cards .caption span{text-shadow:0 1px 3px #0d223f}
+#cards .choose span{line-height:1.3}
+@media(max-width:400px){#season{grid-template-columns:minmax(0,1fr) minmax(0,.85fr);padding-inline:12px}#timer{white-space:normal}.times b{max-width:100%}}
+@media(min-width:861px) and (max-width:1080px){#season{gap:12px;grid-template-columns:auto 1fr minmax(265px,44%)}}
+@media(min-width:721px) and (max-width:940px){#cards .choose label{display:block}#cards .choose label span{display:block;max-width:none;margin-bottom:5px}}
+
+#results .advice-merged{display:block}
+#results .why{display:grid;grid-template-columns:minmax(135px,22%) 1fr;gap:5px 15px;align-items:baseline}
+#results .why+.why{border-top:1px solid #cde1db;margin-top:12px;padding-top:12px}
+#results .why .advice-name{grid-row:auto;overflow-wrap:anywhere}
+#results .why .advice-next{margin:0}
+#results .why .advice-next b{font-variant-numeric:tabular-nums}
+@media(max-width:670px){#results .why{display:block}#results .why p{margin-top:4px}}
+
+@media(max-width:760px){
+ #guestbook .community-columns,#guestbook .community-form,#guestbook .message-feed,#guestbook .form-actions{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #guestbook .community-columns{grid-template-columns:minmax(0,1fr)}
+ #guestbook .form-actions{display:flex;flex-wrap:wrap;gap:8px}
+ #guestbook button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+}
+
+/* Plan setup, strategy and pull estimates */
+#myPlan {margin-top:16px}
+#myPlan h2 {margin-bottom:15px;overflow-wrap:anywhere}
+#strategy {display:grid;grid-template-columns:minmax(0,1fr);border:0;margin:0 0 18px;padding:0;min-inline-size:0}
+#strategy legend {padding:0;font-weight:750;color:#26465a;font-size:15px;margin-bottom:9px}
+
+#strategy .options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#strategy label {position:relative;display:flex;min-width:0;cursor:pointer}
+#strategy input {position:absolute;width:1px;height:1px;min-height:0;inset:50% auto auto 50%;margin:0;padding:0;border:none;opacity:0}
+#strategy label span {display:flex;align-items:center;justify-content:center;flex:1;text-align:center;border:1.5px solid #9bbdc6;color:#195469;background:#f1f8fa;border-radius:9px;min-height:46px;padding:9px 8px;line-height:1.3;font-size:16px;font-weight:700;overflow-wrap:anywhere;text-wrap:balance;hyphens:auto}
+#strategy label:hover span {border-color:#167889}
+#strategy input:checked+span {background:#ffcb18;color:#142f42;border-color:#dfa806;box-shadow:inset 0 1px 1px #fff6a0,0 2px 3px #66400019}
+#strategy input:focus-visible+span {outline:3px solid #167889;outline-offset:3px}
+#strategyHint {margin:9px 0 0;font-size:14px;color:#526b79;line-height:1.5;overflow-wrap:anywhere}
+#strategy.chosen #strategyHint {color:#26465a}
+#season.closed {--accent:#8df0e3}
+#season.closed #progressLabel {font-weight:750;color:var(--accent)}
+#results .draw-card dl>div {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:50px}
+#results .draw-card dl dt {font-size:14px;line-height:1.35;color:#233f53;text-wrap:balance;min-width:0}
+#results .draw-card .reserve span {display:block}
+#results .draw-card .reserve span+span {margin-top:2px;font-size:12px;color:#526b79}
+#results .draw-card dd {text-align:end;font-variant-numeric:tabular-nums}
+#results .draw-total dl>div {border-bottom:none}
+#results .draw-total dl {padding-bottom:5px}
+#results .draw-card:not(.draw-total) dl:first-of-type {padding-bottom:0}
+#results .draw-card:not(.draw-total) dl+dl {padding-top:0}
+#results .draw-card:not(.draw-total) dl:first-of-type>div {border-bottom:1px solid #e5edef}
+html:not([lang^=zh]) #results .draw-card dl>div {align-items:center;grid-template-columns:minmax(0,1fr) fit-content(46%)}
+html:not([lang^=zh]) #results .draw-card dd {word-break:normal;overflow-wrap:normal}
+html[lang=ja] #results .draw-card dl>div {grid-template-columns:minmax(0,1fr) auto}
+@media(min-width:880px) {
+ #results .draw-total dl {gap:30px}
+ #results .draw-total dl>div {position:relative}
+ #results .draw-total dl>div+div:before {content:"";position:absolute;inset-inline-start:-15px;top:15%;bottom:15%;width:1px;background:#e1ebef}
+}
+@media(max-width:879px) {
+ #results .draw-total dl>div:not(:last-child) {border-bottom:1px solid #e5edef}
+ #results .draw-total dl {padding-bottom:10px}
+}
+@media(max-width:760px) {
+ #myPlan {padding:14px}
+ #strategy .options {gap:6px}
+ #strategy label span {border-radius:8px;font-size:14px;min-height:46px;padding:8px 4px}
+ #strategyHint {font-size:13px}
+ #strategy {margin-bottom:13px}
+ #myPlan h2 {margin-bottom:12px}
+ #myPlan .portrait {height:126px}
+ #myPlan .caption {bottom:13px}
+}
+@media(max-width:390px) {
+ #myPlan {padding:12px}
+ #strategy label span {font-size:13px;padding-inline:3px}
+ #strategy .options {gap:5px}
+}
+@media(forced-colors:active){#strategy input:checked+span{outline:2px solid Highlight}}
+#strategy input {pointer-events:none}
+#cards .portrait img {mask-image:linear-gradient(90deg,transparent 6%,black 18%);-webkit-mask-image:linear-gradient(90deg,transparent 6%,black 18%)}
+
+
+
+/* Keep navigation aligned with the acknowledgement. */
+header .mast-tools{
+  display:grid; grid-template-columns:max-content minmax(0,1fr);
+  grid-template-areas:"credits actions" "thanks actions";
+  align-items:end; gap:2px 16px; max-width:100%; min-width:0;
+}
+header .mast-tools .credits{grid-area:credits; margin:0; gap:2px}
+header .mast-tools .nav-actions{grid-area:actions; align-self:end; margin:0; min-width:0}
+header .mast-tools .special-thanks{grid-area:thanks}
+header .mast-tools small{font-weight:400; line-height:1.6; margin:0;letter-spacing:normal;color:#fff}
+header .mast-tools .special-thanks{color:#ffe1a2}
+@media(max-width:800px){
+ header .mast-tools{
+   width:100%;grid-template-columns:minmax(0,1fr);
+   grid-template-areas:"credits" "thanks" "actions"
+ }
+ header .mast-tools .nav-actions{justify-content:flex-start;margin-top:9px}
+}
+html[lang=ja] #strategy label span{line-break:strict}
+@media(max-width:430px){
+ html[lang=ja] #strategy label span{font-size:clamp(11px,3.55vw,14px);padding-inline:2px}
+ html[lang=en] #strategy label span{padding-inline:3px;hyphens:none}
+}
+html[lang=en] .draw-card .reserve span{text-wrap:balance}
+html[lang=en] #cards .caption small{font-size:clamp(11px,3.6cqi,14px)}
+
+
+@media(min-width:1100px){
+  html[lang=en] .header-intro{flex-basis:420px}
+  html[lang=ja] .header-intro{flex-basis:380px;container-type:inline-size}
+}
+@media(max-width:470px){
+  html[lang=en] #sources .income-amount::before{display:none}
+  html[lang=en] #sources .income-row{font-size:14px}
+  html[lang=en] #sources .income-row>label:first-child span{overflow-wrap:normal}
+  html[lang=en] #sources .income-amount span{font-size:13px}
+}
+@media(max-width:365px){
+  html[lang=en] #sources .income-amount span{display:none}
+  html[lang=en] #results .draw-card dd{font-size:16px}
+}
+html[lang=en] body{font-family:"Segoe UI",Arial,sans-serif}
+
+
+@media(min-width:1100px){html[lang=ja] .header-intro h1{font-size:clamp(22px,6cqi,32px)}}

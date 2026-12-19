@@ -47,84 +47,105 @@ const Planner = (() => {
     }
     return {chance:wins/paths.length,packs:missing/paths.length,copies};
   }
-  function recommend(owned,budget,paths){
-    // Compare every attainable rank combination against the same banner deadlines.
-    const milestones = [[2,0],[1,0],[0,0],[2,1],[1,1],[2,2],[2,5],[2,4],
-                        [1,2],[0,2],[0,3],[1,3]];
-    let goal = owned.slice();
-    goal[2] = Math.max(0, goal[2]);
-    let bestScore = -1;
-    // Omitted tiers remain valid starting ranks. Otherwise save for a useful upgrade.
-    const stops = (current, ranks) => [current, ...ranks.filter(rank => rank > current)];
-    for (const k of stops(owned[0], [0,2,3])) {
-      for (const a of stops(owned[1], [0,1,2,3])) {
-        for (const l of stops(Math.max(0,owned[2]), [1,2,4,5])) {
-          // Save spare pulls for Linnea before buying optional early-banner ranks.
-          if (l < 5 && (k > Math.max(owned[0],0) || a > Math.max(owned[1],1))) continue;
-          if (a > Math.max(owned[1],2) && k < 2) continue;
-          const candidate = [k,a,l];
-          const score = milestones.reduce((v,[i,n]) => 2*v + Number(candidate[i]>=n), 0);
-          if (score <= bestScore) continue;
-          const first = k-owned[0], second = first+a-owned[1], third = second+l-owned[2];
-          let wins = 0;
-          for (const path of paths) {
-            if (path[first]<=budget[0] && path[second]<=budget[1] && path[third]<=budget[2]) wins++;
-          }
-          if (wins >= .9*paths.length) {
-            goal = candidate;
-            bestScore = score;
-          }
+  const DAY=86400000, PERIOD=28*DAY, EPOCH=Date.UTC(2026,10,23,8);
+const GAP=30*60*1000;
+  function cycle(now=Date.now()){
+    const index=Math.floor((now-EPOCH)/PERIOD);
+    const start=EPOCH+index*PERIOD, next=start+PERIOD, end=next-GAP;
+    const closed=now>=end;
+    return {index,start,end,next,closed,day:Math.floor((now-start)/DAY)+1,
+      progress:Math.min(1,(now-start)/(PERIOD-GAP)),left:(closed?next:end)-now};
+  }
+  const policy={
+    kofi: {stops:[0,2,3],core:0},
+    anna: {stops:[0,1,2,3],core:1},
+    medic:{stops:[0,1,2,4,5],core:2},
+    kai: {stops:[0,5],core:5},
+    phas: {stops:[0,4],core:4},
+    blob: {stops:[0]}, shark:{stops:[0]}, heli:{stops:[0]}
+  };
+  const defaults=['kofi','anna','medic'];
+  // Compare only incremental gains, in priority groups. Neither the event
+  // number nor a previously owned rank earns points on its own.
+  function value(id,own,goal,mode){
+    const gain=n=>Number(own<n && goal>=n);
+    const base=gain(0), full=mode==='album', pet=policy[id].core===undefined;
+    const v=[full*base,0,0,0,0,0,0,0,0,0,-(goal-own)];
+    if(id==='medic'){
+      v[1]=6*base; v[2]=6*gain(2); v[3]=2*gain(1);
+      v[4]=5*gain(4)+gain(5)*(own===4?7:4);
+    }
+    if(id==='kofi'){v[1]=5*base;v[4]=3*gain(2);v[7]=3*gain(3);}
+    if(id==='anna'){v[2]=4*gain(1);v[3]=3*base;v[7]=4*gain(2);v[9]=gain(3);}
+    if(id==='kai'||id==='phas'){
+      const core=policy[id].core, finish=gain(core), near=own===core-1;
+      v[5]=near*finish*(id==='kai'?5:4);
+      v[6]=2*base;
+      v[9]=finish*(id==='kai'?4:3);
+    }
+    if(pet && mode!=='combat')v[8]=base;
+    return v;
+  }
+  function compare(a,b){
+    for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];
+    return 0;
+  }
+  function planTargets(owned,targets,budget,paths,ids=defaults,mode='combat'){
+    const fixed=targets.map((t,i)=>t===null?owned[i]:Math.max(t,owned[i]));
+    const choices=ids.map((id,i)=>{
+      if(targets[i]!==null)return [fixed[i]];
+      const p=policy[id],ranks=mode==='combat'&&p.core===undefined?[]:p.stops;
+      return [owned[i],...ranks.filter(n=>n>owned[i])];
+    });
+    let goal=fixed, best=null, bestChance=-1;
+    const minimum=assess(owned,fixed,budget,paths);
+    // Never add risk if even the user-specified goals are below threshold.
+    if(minimum.chance>=.9){
+      for(const a of choices[0])for(const b of choices[1])for(const c of choices[2]){
+        const option=[a,b,c];
+        const score=option.map((g,i)=>value(ids[i],owned[i],g,mode))
+          .reduce((u,v)=>u.map((n,j)=>n+v[j]));
+        
+        const cmp=best?compare(score,best):1;
+        if(cmp<0)continue;
+        const {chance}=assess(owned,option,budget,paths);
+        if(chance>=.9 && (cmp>0||chance>bestChance||(chance===bestChance&&compare(option,goal)>0))){
+          goal=option;best=score;bestChance=chance;
         }
       }
     }
     return {goal,...assess(owned,goal,budget,paths)};
   }
-  function planTargets(owned, targets, budget, paths) {
-    if (targets.every(target => target === null)) return recommend(owned,budget,paths);
-    const fixed = targets.map((target,i) => target === null ? owned[i] : Math.max(owned[i],target));
-    const stops = [[0,2,3],[0,1,2,3],[0,1,2,4,5]];
-    const choices = targets.map((target,i) => target === null
-      ? [owned[i], ...stops[i].filter(rank => rank > owned[i])]
-      : [fixed[i]]);
-    const milestones = [[2,0],[1,0],[0,0],[2,1],[1,1],[2,2],[2,5],[2,4],[1,2],[0,2],[0,3],[1,3]];
-    let goal = fixed.slice(), bestScore = -1;
-    for (const k of choices[0]) {
-      for (const a of choices[1]) {
-        for (const l of choices[2]) {
-          const candidate = [k,a,l];
-          const score = milestones.reduce((total,[i,rank]) => 2*total + Number(candidate[i]>=rank),0);
-          if (score <= bestScore) continue;
-          const result = assess(owned,candidate,budget,paths);
-          if (result.chance >= .9) {
-            goal = candidate;
-            bestScore = score;
-          }
-        }
-      }
-    }
-    return {goal,...assess(owned,goal,budget,paths)};
+  function recommend(owned,budget,paths,ids,mode){
+    return planTargets(owned,[null,null,null],budget,paths,ids,mode);
   }
+
+
   function drawStats(paths, start, end) {
     const draws = paths.map(path => path[end] - path[start]).sort((a,b) => a-b);
     const sum = draws.reduce((total,n) => total+n, 0);
     return {mean: Math.round(sum/draws.length), p90: draws[Math.ceil(.9*draws.length)-1]};
   }
   // One call for the whole page: plain data in, plain data out (also used inside the Web Worker).
-  function compute({owned,targets,monthly,tickets,pieces,remaining,guaranteed,count=SAMPLE_COUNT}) {
+  function compute({owned,targets,monthly,tickets,pieces,remaining,guaranteed,count=SAMPLE_COUNT,ids=defaults,mode='combat'}) {
+    // Every event receives the full monthly estimate regardless of the countdown.
     const budget=limits(tickets,pieces,Array(3).fill({tickets:monthly,fragments:0}));
     const paths=samples(80-remaining,guaranteed,0,0,count);
-    const rec=planTargets(owned,targets,budget,paths);
+    const rec=planTargets(owned,targets,budget,paths,ids,mode);
     const estimates=rec.copies.map((end,i)=>drawStats(paths,i?rec.copies[i-1]:0,end));
     const total=drawStats(paths,0,rec.copies[2]);
     const leaders=rec.goal.map((g,i)=>{
       const end=rec.copies[i], needs=end>(i?rec.copies[i-1]:0);
-      const own=needs?paths.filter(p=>p[end]<=budget[i]).length/paths.length:null;
-      const next=g<5?{rank:g+1,chance:assess(owned,rec.goal.map((v,j)=>j===i?g+1:v),budget,paths).chance}:null;
-      return {chance:own,next};
+      const chance=needs?paths.filter(path=>rec.copies.slice(0,i+1).every((n,k)=>path[n]<=budget[k])).length/paths.length:null;
+      const {stops,core}=policy[ids[i]];
+      const rank=stops.find(r=>r>g);
+      const assessAt=rank=>({rank,chance:assess(owned,rec.goal.map((v,j)=>j===i?rank:v),budget,paths).chance});
+      const next=rank!==undefined?assessAt(rank):null;
+      const key=core>g&&core!==rank?assessAt(core):null;
+      return {chance,next,key};
     });
     return {goal:rec.goal,chance:rec.chance,copies:rec.copies,budget,estimates,total,leaders,monthly,count:paths.length};
   }
-  return {samples,limits,assess,recommend,planTargets,drawStats,compute,SAMPLE_COUNT};
+  return {samples,limits,assess,recommend,planTargets,drawStats,compute,cycle,GAP,policy,defaults,PERIOD,SAMPLE_COUNT};
 })();
 if(typeof module!=='undefined')module.exports=Planner;
-
