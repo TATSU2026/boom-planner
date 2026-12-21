@@ -27,6 +27,12 @@ assert.deepEqual(run({tickets:200,monthly:69}).budget,[269,338,407]);
 const real=run({monthly:69,tickets:161,ids:['kai','blob','medic']});
 assert.equal(real.chance,.9356);assert.deepEqual(real.goal,[-1,-1,2]);
 assert.equal(real.leaders[1].next.chance,.5261);
+// L6.2.3: the current event only adds the income still to come (player report: 171 pulls, 67 a month).
+const at=s=>p.incomeLeft(67,Date.parse(s));
+assert.equal(at('2026-11-23T08:00:00Z'),67);assert.equal(at('2026-12-07T08:00:00Z'),33);
+assert.equal(at('2026-12-21T02:57:00Z'),0);assert.equal(at('2026-12-21T07:45:00Z'),0);assert.equal(at('2026-12-21T08:00:00Z'),67);
+assert.deepEqual(run({tickets:171,monthly:67,current:0}).budget,[171,238,305]);
+assert.deepEqual(run({tickets:171,monthly:67,current:67}).budget,[238,305,372]);
 const all=Object.keys(p.policy);let n=0;
 for(const a of all)for(const b of all)for(const c of all){
  const ids=[a,b,c];if(new Set(ids).size<3)continue;

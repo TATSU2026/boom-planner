@@ -117,10 +117,12 @@ function rotate(idx){
  }
  lastPeriod=idx;check=true;
 }
-let formatters;
+let formatters,counted=null;
 function clock(){
  const now=Date.now(), c=Planner.cycle(now),lang=code();
  if(c.index!==lastPeriod){rotate(c.index);renderCards();saveSettings();schedule();}
+ // A page left open recalculates once the income still to come has changed.
+ else if(counted!==null&&Planner.incomeLeft(monthlyIncome(),now)!==counted)schedule();
  if(formatters?.lang!==lang){
   const fmt=opts=>new Intl.DateTimeFormat(lang,opts);
   formatters={lang,local:fmt({year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'}),
@@ -157,7 +159,7 @@ const SAMPLE_COUNT=Planner.SAMPLE_COUNT;
 let runId=0,seq=0,timer=0,worker=null;
 const pending=new Map();
 try{
- if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.2');
+ if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.3');
  worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;pending.delete(e.data.id);e.data.error?p.fail():p.done(e.data.result);};
  worker.onerror=()=>{worker=null;for(const [id,p] of pending){pending.delete(id);p.fail();}};
 }catch{worker=null;}
@@ -203,11 +205,12 @@ function buildResult(r,owned,targets){
   +'<div class="statrow"><div class="stat">'+u(13)+'<b>'+r.monthly+' 抽</b></div><div class="stat">三期可用总抽数<b>'+r.budget[2]+' 抽</b></div><div class="stat">全部目标的模拟达成率<b>'+(r.copies[2]?'模拟达成率'+pct(r.chance):'—')+'</b></div></div>'
   +'<h3 class="draw-title">达到目标需要多少抽</h3><div class="result-cards">'+cards+'</div>'
   +'<p class="note">例如，平均需91抽，建议准备141抽，表示约90%的模拟在141抽以内达标，约10%需要更多抽数。</p><p class="note">累计可用抽数为截至该期结束、扣除花费前的总预算。单期所需抽数从上一目标达成后起算，跳过或已达标计为0抽。三期合计按完整招募过程模拟。</p>'
-  +'<h3 class="draw-title">推荐方案说明</h3><div class="advice advice-merged">'+merged+'</div><p class="note">每期都计入完整的月收入，剩余时间不影响预算。保底跨期继承，200个秘钥碎片折算1抽。</p>';
+  +'<h3 class="draw-title">推荐方案说明</h3><div class="advice advice-merged">'+merged+'</div><p class="note">本期按剩余时间折算月收入，后两期各计入一整月。保底跨期继承，200个秘钥碎片折算1抽。</p>';
 }
 function calculate(){clearTimeout(timer);
  saveSettings();
  const mine=++runId;
+ counted=Planner.incomeLeft(monthlyIncome());
  const missingLeader=order.some(id=>!id);
  if(!pref.value||missingLeader||!form.checkValidity()){ $('results').removeAttribute('aria-busy');
    $('results').innerHTML=(!pref.value?'<p>'+u(36)+'</p>':'')+(missingLeader?'<p>请选择三期队长。后两期可按你的预测选择。</p>':'')+($('plan').querySelector(':invalid')?'<p>请填写核心秘钥、秘钥碎片、距离保底次数和保底类型。每月抽数可留空，留空按 0 计算。</p>':'');
@@ -217,7 +220,7 @@ function calculate(){clearTimeout(timer);
  const owned=[0,1,2].map(i=>val('own'+i));
  const targets=owned.map((n,i)=>$('target'+i).value==='auto'?null:Math.max(n,val('target'+i)));
  $('state').textContent='正在计算…';$('results').setAttribute('aria-busy','true');
- compute({ids:order.slice(),mode:pref.value,owned,targets,monthly:monthlyIncome(),tickets:val('tickets'),pieces:val('pieces'),remaining:val('remaining'),guaranteed:val('up')===1,count:SAMPLE_COUNT}).then(r=>{
+ compute({ids:order.slice(),mode:pref.value,owned,targets,monthly:monthlyIncome(),current:counted,tickets:val('tickets'),pieces:val('pieces'),remaining:val('remaining'),guaranteed:val('up')===1,count:SAMPLE_COUNT}).then(r=>{
   if(mine!==runId)return;
   $('results').innerHTML=buildResult(r,owned,targets);
   $('results').removeAttribute('aria-busy');$('state').textContent='已自动生成建议';

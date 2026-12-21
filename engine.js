@@ -56,6 +56,8 @@ const GAP=30*60*1000;
     return {index,start,end,next,closed,day:Math.floor((now-start)/DAY)+1,
       progress:Math.min(1,(now-start)/(PERIOD-GAP)),left:(closed?next:end)-now};
   }
+  // The part of the monthly income still to come before the current event closes.
+  const incomeLeft=(monthly,now=Date.now())=>Math.round(monthly*(1-cycle(now).progress));
   const policy={
     kofi: {stops:[0,2,3],core:0},
     anna: {stops:[0,1,2,3],core:1},
@@ -127,9 +129,9 @@ const GAP=30*60*1000;
     return {mean: Math.round(sum/draws.length), p90: draws[Math.ceil(.9*draws.length)-1]};
   }
   // One call for the whole page: plain data in, plain data out (also used inside the Web Worker).
-  function compute({owned,targets,monthly,tickets,pieces,remaining,guaranteed,count=SAMPLE_COUNT,ids=defaults,mode='combat'}) {
-    // Every event receives the full monthly estimate regardless of the countdown.
-    const budget=limits(tickets,pieces,Array(3).fill({tickets:monthly,fragments:0}));
+  function compute({owned,targets,monthly,tickets,pieces,remaining,guaranteed,count=SAMPLE_COUNT,ids=defaults,mode='combat',current=monthly}) {
+    // The stock already holds what the current event has paid out so far, so that event only adds `current`.
+    const budget=limits(tickets,pieces,[current,monthly,monthly].map(tickets=>({tickets,fragments:0})));
     const paths=samples(80-remaining,guaranteed,0,0,count);
     const rec=planTargets(owned,targets,budget,paths,ids,mode);
     const estimates=rec.copies.map((end,i)=>drawStats(paths,i?rec.copies[i-1]:0,end));
@@ -146,6 +148,6 @@ const GAP=30*60*1000;
     });
     return {goal:rec.goal,chance:rec.chance,copies:rec.copies,budget,estimates,total,leaders,monthly,count:paths.length};
   }
-  return {samples,limits,assess,recommend,planTargets,drawStats,compute,cycle,GAP,policy,defaults,PERIOD,SAMPLE_COUNT};
+  return {samples,limits,assess,recommend,planTargets,drawStats,compute,cycle,incomeLeft,GAP,policy,defaults,PERIOD,SAMPLE_COUNT};
 })();
 if(typeof module!=='undefined')module.exports=Planner;
