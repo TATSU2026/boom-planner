@@ -566,3 +566,28 @@ html[lang|=zh] :is(#sources .income-row>label:first-child span,.math-guide li>b,
 .nudge{animation:nudge .55s ease-in-out 3}
 #strategy .options.nudge{border-radius:10px}
 @media (prefers-reduced-motion:reduce){.nudge{animation:none;box-shadow:0 0 0 5px #e8a12ab3}}
+
+/* L6.2.4: in-game blue diamond backdrop. It is drawn here (vector tile + glow), so there is no image to download.
+   A fixed layer is used instead of background-attachment:fixed, which stutters on iPhones. */
+html body{background:#1b3468}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='332' height='332' viewBox='0 0 332 332'%3E%3Cpath d='M166 0 332 166 166 332 0 166z' fill='%23fff' fill-opacity='.05'/%3E%3Cg fill='%23fff' fill-opacity='.018'%3E%3Ccircle r='46'/%3E%3Ccircle cx='332' r='46'/%3E%3Ccircle cy='332' r='46'/%3E%3Ccircle cx='332' cy='332' r='46'/%3E%3C/g%3E%3Cg fill='none' stroke-width='2'%3E%3Cpath d='M153-7 339 179M-13 159 179 351' stroke='%23fff' stroke-opacity='.1'/%3E%3Cpath d='M156-10 342 176M-10 156 176 342' stroke='%230b2c80' stroke-opacity='.26' stroke-width='3'/%3E%3C/g%3E%3Cg fill='%230b2c80' fill-opacity='.3'%3E%3Ccircle cx='166' r='5'/%3E%3Ccircle cy='166' r='5'/%3E%3Ccircle cx='332' cy='166' r='5'/%3E%3Ccircle cx='166' cy='332' r='5'/%3E%3C/g%3E%3C/svg%3E") 50% 45%/clamp(200px,17.5vw,332px) auto,
+ radial-gradient(ellipse max(52vw,460px) 150vh at 48% 45%,#5fb0ff 0%,#569ffe 15%,#4884ec 35%,#3461b4 54%,#24417e 73%,#162754 100%)}
+header{background:linear-gradient(180deg,#0a1a42eb,#0e2558c7)}
+header .header-intro small{color:#bcd6ff}
+header .header-intro p{color:#dbe7ff}
+#planner-language,.locale-menu summary,.nav-actions>.locale-menu>summary,.locale-menu section,.other-tools>a{background:#173271}
+.locale-menu section button:is(:focus-visible,:hover,[aria-pressed=true]){background:#2a4f9f}
+#season{background:linear-gradient(115deg,#0c1f4d,#1b4391);box-shadow:inset 0 0 0 1px #ffffff24,0 6px 18px #07133a4d}
+#season span{color:#cfe0ff}
+.panel,.community-wrap .community-card{border-color:#ffffff;box-shadow:0 6px 18px #07133a4d}
+dialog::backdrop{background:#0a1a42a6}
+/* Leaders stand beside the planner when the window has spare room; smaller screens never download them. */
+@media(min-width:1500px) and (min-height:620px){
+ main::before,main::after{content:"";position:fixed;bottom:0;z-index:-1;pointer-events:none;
+  width:min(calc((100vw - 1100px)/2 - 12px),400px);aspect-ratio:4/5;background:50% 100%/contain no-repeat}
+ main::before{left:6px;background-image:url("assets/side-phas.webp")}
+ main::after{right:6px;background-image:url("assets/side-kofi.webp")}
+}
+@media print{body::before,main::before,main::after{display:none}}
+@media(forced-colors:active){body::before,main::before,main::after{display:none}}

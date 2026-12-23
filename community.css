@@ -55,3 +55,18 @@
 @media(max-width:600px){.nav-actions .locale-menu section{inset-inline-end:auto;inset-inline-start:0}}
 
 .form-actions:has(#refresh-messages){display:inline-grid;grid-template-columns:repeat(2,1fr);justify-content:start}.form-actions:has(#refresh-messages) button{min-height:44px;width:100%;padding:9px 15px}
+
+/* L6.2.4: in-game blue diamond backdrop. It is drawn here (vector tile + glow), so there is no image to download.
+   A fixed layer is used instead of background-attachment:fixed, which stutters on iPhones. */
+html body{background:#1b3468}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='332' height='332' viewBox='0 0 332 332'%3E%3Cpath d='M166 0 332 166 166 332 0 166z' fill='%23fff' fill-opacity='.05'/%3E%3Cg fill='%23fff' fill-opacity='.018'%3E%3Ccircle r='46'/%3E%3Ccircle cx='332' r='46'/%3E%3Ccircle cy='332' r='46'/%3E%3Ccircle cx='332' cy='332' r='46'/%3E%3C/g%3E%3Cg fill='none' stroke-width='2'%3E%3Cpath d='M153-7 339 179M-13 159 179 351' stroke='%23fff' stroke-opacity='.1'/%3E%3Cpath d='M156-10 342 176M-10 156 176 342' stroke='%230b2c80' stroke-opacity='.26' stroke-width='3'/%3E%3C/g%3E%3Cg fill='%230b2c80' fill-opacity='.3'%3E%3Ccircle cx='166' r='5'/%3E%3Ccircle cy='166' r='5'/%3E%3Ccircle cx='332' cy='166' r='5'/%3E%3Ccircle cx='166' cy='332' r='5'/%3E%3C/g%3E%3C/svg%3E") 50% 45%/clamp(200px,17.5vw,332px) auto,
+ radial-gradient(ellipse max(52vw,460px) 150vh at 48% 45%,#5fb0ff 0%,#569ffe 15%,#4884ec 35%,#3461b4 54%,#24417e 73%,#162754 100%)}
+/* guestbook.html and contact.html */
+html body.contact-body{background:#1b3468}
+html body>header,html body>.contact-mast{background:linear-gradient(180deg,#0a1a42eb,#0e2558c7)}
+.contact-back,.contact-bar select,#planner-language,.locale-menu summary,.locale-menu section{background:#173271;border-color:#8ea9dc}
+.contact-back:hover,.locale-menu section button:is(:focus-visible,:hover,[aria-pressed=true]){background:#2a4f9f}
+.contact-card,.community-wrap .community-card{border-color:#fff;box-shadow:0 6px 18px #07133a4d}
+@media print{body::before{display:none}}
+@media(forced-colors:active){body::before{display:none}}

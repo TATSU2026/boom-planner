@@ -159,7 +159,7 @@ const SAMPLE_COUNT=Planner.SAMPLE_COUNT;
 let runId=0,seq=0,timer=0,worker=null;
 const pending=new Map();
 try{
- if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.3');
+ if(location.protocol==='file:')throw Error();worker=new Worker('worker.js?v=L6.2.4');
  worker.onmessage=e=>{const p=pending.get(e.data.id);if(!p)return;pending.delete(e.data.id);e.data.error?p.fail():p.done(e.data.result);};
  worker.onerror=()=>{worker=null;for(const [id,p] of pending){pending.delete(id);p.fail();}};
 }catch{worker=null;}
