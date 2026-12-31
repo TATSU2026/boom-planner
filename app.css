@@ -591,3 +591,13 @@ dialog::backdrop{background:#0a1a42a6}
 }
 @media print{body::before,main::before,main::after{display:none}}
 @media(forced-colors:active){body::before,main::before,main::after{display:none}}
+
+/* P6.3.8：微信粉丝群二维码。宽屏放在版本号那一栏的左边，标题太长就换行让位；窄屏放在标题左边 */
+header{position:relative}
+@media(max-width:760px){header nav>.header-intro{flex:1 1 calc(100% - 104px)}header .header-intro h1{overflow-wrap:anywhere}}
+@media(max-width:400px){html[lang=fi] .header-intro h1{font-size:18px}}
+@media(min-width:761px) and (max-width:1279px){header nav>wechat-group{margin-block:-8px}header nav>.header-intro,html[lang] .header-intro{flex-basis:300px}}
+@media(min-width:1280px){header nav{flex-wrap:nowrap;min-height:140px}html[lang] header nav>.header-intro{flex:1 1 0;min-width:300px;container-type:normal}header .header-intro small{display:block;margin:0;line-height:18px}html[lang] .header-intro h1{font-size:clamp(23px,2.2vw,32px);line-height:1.15;margin:5px 0;text-wrap:balance}html:is([lang=es],[lang=pt],[lang=ru],[lang=fr],[lang=vi]) .header-intro h1{font-size:26px}header .header-intro p{line-height:19px;text-wrap:balance}header nav>.mast-tools{order:2;flex:0 1 auto;min-width:0}}
+@media(min-width:1440px){html[lang] header nav>.header-intro{min-width:330px}}
+/* 阿拉伯语从右往左排，「其它工具」的菜单要向另一边展开，不然会伸出屏幕 */
+[dir="rtl"] .other-tools>div{right:auto;left:0}

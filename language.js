@@ -183,7 +183,7 @@
     return new Promise(done => {
       if (code === 'zh' || packs[code]) return done();
       const script = document.createElement('script');
-      script.src = 'lang/' + code + '.js?v=P6.2.6';
+      script.src = 'lang/' + code + '.js?v=P6.3.8';
       script.onload = script.onerror = () => done();
       document.head.append(script);
     });

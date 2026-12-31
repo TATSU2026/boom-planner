@@ -141,7 +141,7 @@
       event.preventDefault();
       if (button.disabled) return;
       const payload = new FormData(form);
-      payload.set("source", "精英队长抽选规划器 · 家恩宝贝");
+      payload.set("source", "队长规划器 · 家恩宝贝");
       payload.set("page", location.href);
       const message = String(payload.get("message")).trim();
       if (!message) {notice("contact-state","required",true);return;}
